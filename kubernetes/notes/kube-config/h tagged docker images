@@ -1,0 +1,18 @@
+{
+    "repositories": [
+        {
+            "repositoryArn": "arn:aws:ecr:eu-north-1:849110176444:repository/mlzoomcamp-images",
+            "registryId": "849110176444",
+            "repositoryName": "mlzoomcamp-images",
+            "repositoryUri": "849110176444.dkr.ecr.eu-north-1.amazonaws.com/mlzoomcamp-images",
+            "createdAt": "2026-12-09T17:45:56.277000+00:00",
+            "imageTagMutability": "MUTABLE",
+            "imageScanningConfiguration": {
+                "scanOnPush": false
+            },
+            "encryptionConfiguration": {
+                "encryptionType": "AES256"
+            }
+        }
+    ]
+}

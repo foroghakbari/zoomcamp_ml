@@ -1,0 +1,13 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+tensorflow-protobuf = "==2.7.0"
+protobuf = "==3.19"
+
+[dev-packages]
+
+[requires]
+python_version = "3.12"

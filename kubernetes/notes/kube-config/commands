@@ -1,0 +1,21 @@
+# Registry URI
+ACCOUNT_ID=849110176444
+REGION=eu-north-1.
+REGISTRY_NAME=mlzoomcamp-images
+PREFIX=${ACCOUNT_ID}.dkr.ecr.${REGION}.amazonaws.com/${REGISTRY_NAME}
+
+# Tag local docker images to remote tag
+GATEWAY_LOCAL=zoomcamp-10-gateway:002 # gateway service
+GATEWAY_REMOTE=${PREFIX}:clothing-model-gateway-002 # notice the ':' is replaced with '-' before 002
+docker tag ${GATEWAY_LOCAL} ${GATEWAY_REMOTE}
+
+MODEL_LOCAL=zoomcamp-10-model:xception-v4-001 # tf-serving model
+MODEL_REMOTE=${PREFIX}:clothing-model-xception-v4-001 # same thing ':' is replaced with '-' before xception
+docker tag ${MODEL_LOCAL} ${MODEL_REMOTE}
+
+# Login to ecr and push tagged docker images
+$(aws ecr get-login --no-include-email)
+
+# Push tagged docker images
+docker push ${MODEL_REMOTE}
+docker push ${GATEWAY_REMOTE}

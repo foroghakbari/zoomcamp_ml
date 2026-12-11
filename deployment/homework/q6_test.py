@@ -26,6 +26,7 @@ request = Request(
 with urlopen(request) as response:
     result = json.load(response)
 
+
 assert set(result) == {"conversion_probability", "conversion"}
 assert 0 <= result["conversion_probability"] <= 1
 assert isinstance(result["conversion"], bool)
