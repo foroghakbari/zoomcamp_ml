@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aider-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aider-api
+  template:
+    metadata:
+      labels:
+        app: aider-api
+    spec:
+      containers:
+        - name: aider-api
+          image: aider-disaster-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
