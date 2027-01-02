@@ -173,16 +173,119 @@ The dataset and trained model weights should be stored outside the Git repositor
 
 ## Deployment
 
-The project is designed around a containerised inference service.
+The AIDER disaster classification model is deployed as a containerised FastAPI application. The deployment workflow used Docker for containerisation, Kubernetes for orchestration and Amazon Web Services(AWS) for container image storage.
+1. Docker container and local API deployment
+2. Kubernetes deployment using Kind cluster
+3. AWS ECR integration to store and distribute docker image
 
-Planned deployment workflow:
+1. Docker containerisation:
+   `docker build -t aider-disaster-api:latest .`
 
-1. Train the model using the AIDER dataset.
-2. Save the best-performing model checkpoint.
-3. Load the checkpoint in a FastAPI application.
-4. Expose an image prediction endpoint.
-5. Package the application using Docker.
-6. Deploy the container to a cloud hosting platform.
+Run this container:
+
+   `docker run -d \
+  --name aider-disaster-api \
+  -p 8000:8000 \
+  aider-disaster-api:latest`
+
+  API is exposed in 8000, allowing HTTP requests to be processed by Fast API application
+
+  verify running the containerL
+  `docker ps`
+
+  Verify the API health point and traine model has loaded succesfully 
+  `curl http://localhost:8000/health`
+
+  
+Response:
+`
+  {
+  "status": "healthy",
+  "model_loaded": true
+}`
+
+2. Kubernetes Deployment
+Kubernetes was used to orchestrate the containerised application. A local Kubernetes cluster was created using kind (Kubernetes in Docker).
+
+Create the cluster:
+
+`kind create cluster --name aider-cluster`
+
+The Docker image was then loaded directly into the local Kubernetes cluster:
+
+`kind load docker-image aider-disaster-api:latest \
+  --name aider-cluster`
+
+A Kubernetes Deployment manifest (deployment.yaml) was created to configure the application.
+
+The deployment specified:
+
+- Deployment name: aider-api
+
+- Container image: aider-disaster-api:latest
+
+- Replicas: 1
+
+- Container port: 8000
+
+- Readiness and liveness probes using the /health endpoint.
+
+Apply the Kubernetes configuration:
+
+`kubectl apply -f deployment.yaml`
+
+Verify the deployment:
+
+`kubectl get deployments
+kubectl get pods
+kubectl get services`
+
+The application was successfully deployed with one running replica.
+
+Access the API through port forwarding:
+
+`kubectl port-forward service/aider-api 8000:8000`
+
+The API was then accessible at:
+
+`http://localhost:8000`
+
+The health endpoint returned a successful response, confirming that the model was loaded within the Kubernetes-managed container.
+
+3. AWS Deployment and Container Registry
+The AWS ECR was used as the container image repository. Follow steps on how to configure AWS account and then set up aws on your terminal using `aws configure`. See details here: https://docs.aws.amazon.com/cli/v1/userguide/cli-authentication-user.html.
+
+
+First create ECR repo:
+`aws ecr create-repository \
+  --repository-name aider-disaster-api \
+  --region eu-west-2`
+
+Second, authenticate Docker with AWS ECR:
+`aws ecr get-login-password \
+  --region {your-region} | docker login \
+  --username AWS \
+  --password-stdin \
+  085462181590.dkr.ecr.{your-region}.amazonaws.com`
+
+Third, tag the Docker image:
+`docker tag aider-disaster-api:latest \
+  085462181590.dkr.ecr.{your-region}.amazonaws.com/aider-disaster-api:latest`
+
+Fourth, Push image to AWS ECR:
+
+`docker push \
+  085462181590.dkr.ecr.{your-region}.amazonaws.com/aider-disaster-api:latest`
+
+
+
+<img width="1830" height="901" alt="Screenshot 2026-12-31 at 12 23 13 pm" src="https://github.com/user-attachments/assets/3d7da7be-e6a0-4796-be26-d6e0b4dd364c" />
+
+<img width="1640" height="1047" alt="Screenshot 2026-12-31 at 12 25 07 pm" src="https://github.com/user-attachments/assets/54c05c8a-21e9-4f91-be4d-0ad9745fe1cc" />
+
+<img width="1745" height="1037" alt="Screenshot 2026-12-31 at 12 25 14 pm" src="https://github.com/user-attachments/assets/9949b37a-bdbe-46f2-a2ea-853cf8d9a860" />
+
+Currently the cloud deployment is not active but above are the screenshots of the exposed API deployment, tested on a random image of an earthquake and its output prediction. 
 
 ## Limitations and Future Improvements
 
