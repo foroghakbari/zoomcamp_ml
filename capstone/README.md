@@ -79,6 +79,35 @@ Implications:
 - Evaluation considerations: Class-specific precision, recall and F1-scores, alongside a confusion matrix and macro-averaged metrics, are important for assessing whether the model performs consistently across all four categories.
 - Given that earthquakes are time-critical for search and rescue missions, this should be communicated to end users to ensure that limitations are understood and that information is triangulated with other sources.
   
+## Environment and Requirements
+
+Model training and ONNX conversion were performed in Kaggle Notebooks, using a GPU-enabled environment.
+
+Hardware
+
+-GPU: NVIDIA Tesla T4 (Kaggle GPU accelerator).
+
+-RAM: Approximately 31 GB.
+
+-CUDA-enabled PyTorch environment.
+
+A GPU is recommended for model training and fine-tuning to reduce training time. However, GPU acceleration is not essential for ONNX inference or API deployment, as CPU inference is also supported.
+
+Software Requirements
+
+-Python
+
+-PyTorch and Torchvision
+
+-ONNX and ONNX Runtime
+
+-FastAPI and Uvicorn
+
+-Docker
+
+-Kubernetes (kind)
+
+-AWS CLI
 
 
 ## Methodology
