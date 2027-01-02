@@ -4,7 +4,10 @@ An end-to-end computer vision project for classifying disaster-related images us
 
 ## Project Overview
 
-Natural disasters such as earthquakes, floods and fires can cause significant damage to communities and infrastructure. Rapid identification and classification of disaster-related imagery can support disaster monitoring and situational awareness.
+This project explores the application of deep learning to aerial image classification for emergency response and disaster management, with a particular focus on images captured by Unmanned Aerial Vehicles (UAVs), commonly known as drones. UAVs equipped with camera sensors can capture aerial imagery in remote, inaccessible or restricted areas. These images can provide valuable situational awareness to emergency responders, supporting activities such as disaster assessment, damage identification and search-and-rescue operations. The project aims to develop an efficient aerial image classification model capable of identifying disaster-related scenes from UAV imagery. The objective is to explore the potential of lightweight deep learning architectures for deployment in resource-constrained environments, including drone-based applications.
+
+The project is motivated by the research paper EmergencyNet: Efficient Aerial Image Classification for Drone-Based Emergency Monitoring Using Atrous Convolutional Feature Fusion.[[https://ieeexplore.ieee.org/abstract/document/9050881]]
+
 
 This project develops an image classification model using the AIDER dataset to distinguish between four categories:
 
@@ -22,7 +25,7 @@ The project explores image preprocessing, data augmentation, transfer learning, 
 - Evaluate model performance across four image categories.
 - Investigate classification errors, particularly the detection of earthquake imagery.
 - Develop a reproducible training pipeline.
-- Deploy the trained model through a Docker-based API.
+- Deploy the trained model through a Docker-based API and Cloud deployment.
 
 ## Dataset
 
@@ -39,23 +42,43 @@ The dataset is organised into three subsets:
 The four classification labels are Earthquake, Fire, Flood and Normal.
 
 ### Dataset preparation
+The AIDERv2 (Aerial Image Dataset for Emergency Response Applications) dataset is used, comprising four image classes: Earthquake, Fire, Flood and Normal. Images were collected from open-source databases and extracted from YouTube videos. The dataset is too large to upload to github, here is the raw data: https://zenodo.org/records/10891054 to download from.
 
 Data preparation included:
 
 - Inspection of class distributions.
-- Identification and removal of exact duplicate images.
+- Identification and removal of exact duplicate images (I use two notebooks, one for de-duplication, and saved the cleaned dataset so I dont have to re-run it each time).
+- Original dataset:
+| Class       | Train  | Validation | Test | Total  |
+|:------------|-------:|-----------:|-----:|-------:|
+| Earthquake  | 1,927  | 239        | 239  | 2,405  |
+| Flood       | 4,063  | 505        | 502  | 5,070  |
+| Fire        | 3,509  | 439        | 436  | 4,384  |
+| Normal      | 3,900  | 487        | 477  | 4,864  |
+| **Total**   | **13,399** | **1,670** | **1,654** | **16,723** |
+
 - Removal of duplicate copies across dataset splits.
 - Verification of class labels.
-- Resizing images to 224 × 224 pixels.
 
-The cleaned dataset contains:
+The cleaned dataset contains the following after de-duplication. 
 
-| Split | Images |
-|---|---:|
-| Training | 13,378 |
-| Validation | 1,664 |
-| Testing | 1,648 |
-| **Total** | **16,690** |
+| Class | Class Name  | Train Count | Train % | Val Count | Val % | Test Count | Test % | Total Count |
+|------:|:------------|------------:|--------:|----------:|------:|-----------:|-------:|------------:|
+| 0     | Earthquake  | 1,927       | 14.40%  | 239       | 14.36% | 239        | 14.50% | 2,405       |
+| 1     | Fire        | 3,509       | 26.23%  | 439       | 26.38% | 436        | 26.46% | 4,384       |
+| 2     | Flood       | 4,042       | 30.21%  | 499       | 29.99% | 496        | 30.10% | 5,037       |
+| 3     | Normal      | 3,900       | 29.15%  | 487       | 29.27% | 477        | 28.94% | 4,864       |
+|       | **Total**   | **13,378**  | **100%** | **1,664**  | **100%** | **1,648** | **100%** | **16,690** |
+
+
+Implications:
+- The dataset exhibits a moderate degree of class imbalance, primarily due to the underrepresentation of the Earthquake class compared with the other three categories. Earthquake images account for approximately 14.4% of the training dataset, whereas Fire, Flood and Normal account for approximately 26.2%, 30.2% and 29.2%, respectively.
+- Potential prediction bias: The model may become more biased towards the majority classes (particularly Flood and Normal), as these categories contribute more training examples.
+- - Accuracy limitations: Overall accuracy may conceal weaker performance on the underrepresented Earthquake class. Therefore, relying on accuracy alone could overestimate the model's effectiveness.
+- Evaluation considerations: Class-specific precision, recall and F1-scores, alongside a confusion matrix and macro-averaged metrics, are important for assessing whether the model performs consistently across all four categories.
+- Given that earthquakes are time-critical for search and rescue missions, this should be communicated to end users to ensure that limitations are understood and that information is triangulated with other sources.
+  
+
 
 ## Methodology
 
@@ -102,7 +125,6 @@ Performance is assessed using:
 - F1-score
 - Confusion matrix
 
-Particular attention is given to class-level performance and the misclassification of disaster imagery as Normal.
 
 ## Results
 
@@ -134,6 +156,38 @@ The confusion matrix and misclassified images were examined to understand model 
 
 One area of interest was the classification of disaster images as Normal. This highlights the challenge of distinguishing between visibly damaged infrastructure, less obvious structural damage and scenes with limited visual evidence of disaster impact.
 
+<img width="532" height="401" alt="Screenshot 2027-01-02 at 12 22 45 pm" src="https://github.com/user-attachments/assets/b5de6355-8878-4b87-b2e8-c6d66d2fa305" />
+
+- Potential issue with earthquake damage/collapsed building also some images had fire which predicted fire when it was an earthquake, therefore there is a lower recall due to overlapping impacts of each disaster
+- This is also due to the slightly lower representation of earthquake class in the dataset, this could be improved for future work.
+
+
+### ONNX Model Conversion
+
+The best-performing MobileNetV2 model was converted from PyTorch to **ONNX (Open Neural Network Exchange)** to enable framework-independent inference and facilitate deployment.
+
+### Conversion Configuration
+
+| Parameter | Value |
+|---|---|
+| Model | MobileNetV2 |
+| Input shape | `(1, 3, 224, 224)` |
+| Number of classes | 4 |
+| ONNX opset | 18 |
+| Output file | `mobilenetv2.onnx` |
+
+### Validation
+
+Following conversion, the ONNX model was:
+- Validated using `onnx.checker`.
+- Loaded and tested using ONNX Runtime.
+- Compared against the original PyTorch model to verify prediction consistency.
+
+The ONNX model achieved **93.33% test accuracy**, consistent with the original PyTorch model (1,538 correct predictions out of 1,648 test images).
+
+### Outcome
+
+The conversion produced a portable model that can be served using ONNX Runtime without requiring PyTorch, making it suitable for integration into the FastAPI application and subsequent Docker and cloud deployment.
 ## Technology Stack
 
 - Python
@@ -161,12 +215,10 @@ aider-disaster-classifier/
 ├── .gitignore
 │
 ├── models/
+|   └── mobilenetv2_baseline.pth
 │   └── mobilenetv2_best_model.pth
+|    └── mobilenetv2_best_model.onnx
 │
-└── data/
-    ├── train/
-    ├── val/
-    └── test/
 ```
 
 The dataset and trained model weights should be stored outside the Git repository when appropriate, rather than committing large files directly.
@@ -279,6 +331,8 @@ Fourth, Push image to AWS ECR:
   085462181590.dkr.ecr.{your-region}.amazonaws.com/aider-disaster-api:latest`
 
 
+<img width="1916" height="1025" alt="Screenshot 2026-12-31 at 12 27 57 pm" src="https://github.com/user-attachments/assets/24419a58-787d-4130-a220-c9ddeab0bccc" />
+
 
 <img width="1830" height="901" alt="Screenshot 2026-12-31 at 12 23 13 pm" src="https://github.com/user-attachments/assets/3d7da7be-e6a0-4796-be26-d6e0b4dd364c" />
 
@@ -286,7 +340,7 @@ Fourth, Push image to AWS ECR:
 
 <img width="1745" height="1037" alt="Screenshot 2026-12-31 at 12 25 14 pm" src="https://github.com/user-attachments/assets/9949b37a-bdbe-46f2-a2ea-853cf8d9a860" />
 
-Currently the cloud deployment is not active but above are the screenshots of the exposed API deployment, tested on a random image of an earthquake and its output prediction. 
+Currently, the cloud deployment is not active but above are the screenshots of the exposed API deployment, tested on a random image of an earthquake and its output prediction. 
 
 ## Limitations and Future Improvements
 
