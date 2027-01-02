@@ -49,6 +49,7 @@ Data preparation included:
 - Inspection of class distributions.
 - Identification and removal of exact duplicate images (I use two notebooks, one for de-duplication, and saved the cleaned dataset so I dont have to re-run it each time).
 - Original dataset:
+
 | Class       | Train  | Validation | Test | Total  |
 |:------------|-------:|-----------:|-----:|-------:|
 | Earthquake  | 1,927  | 239        | 239  | 2,405  |
