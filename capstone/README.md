@@ -18,6 +18,27 @@ This project develops an image classification model using the AIDER dataset to d
 
 The project explores image preprocessing, data augmentation, transfer learning, model evaluation and deployment using a containerised prediction API.
 
+## Project Structure
+
+```text
+aider-disaster-classifier/
+│
+├── train.py
+├── app.py
+├── requirements.txt
+├── Dockerfile
+├── README.md
+├── .gitignore
+│
+├── models/
+|   └── mobilenetv2_baseline.pth
+│   └── mobilenetv2_best_model.pth
+|    └── mobilenetv2_best_model.onnx
+│
+```
+
+The dataset and trained model weights should be stored outside the Git repository when appropriate, rather than committing large files directly.
+
 ## Objectives
 
 - Develop a deep learning model for disaster image classification.
@@ -47,7 +68,7 @@ The AIDERv2 (Aerial Image Dataset for Emergency Response Applications) dataset i
 Data preparation included:
 
 - Inspection of class distributions.
-- Identification and removal of exact duplicate images (I use two notebooks, one for de-duplication, and saved the cleaned dataset so I dont have to re-run it each time).
+- Identification and removal of exact duplicate images (I use two notebooks, one for de-duplication, and saved the cleaned dataset so I dont have to re-run it each time). See notebook folder (for aider-cleaning and main notebook is aider-notebook-cleaned).
 - Original dataset:
 
 | Class       | Train  | Validation | Test | Total  |
@@ -72,7 +93,7 @@ The cleaned dataset contains the following after de-duplication.
 |       | **Total**   | **13,378**  | **100%** | **1,664**  | **100%** | **1,648** | **100%** | **16,690** |
 
 
-Implications:
+### Implications:
 - The dataset exhibits a moderate degree of class imbalance, primarily due to the underrepresentation of the Earthquake class compared with the other three categories. Earthquake images account for approximately 14.4% of the training dataset, whereas Fire, Flood and Normal account for approximately 26.2%, 30.2% and 29.2%, respectively.
 - Potential prediction bias: The model may become more biased towards the majority classes (particularly Flood and Normal), as these categories contribute more training examples.
 - - Accuracy limitations: Overall accuracy may conceal weaker performance on the underrepresented Earthquake class. Therefore, relying on accuracy alone could overestimate the model's effectiveness.
@@ -232,26 +253,7 @@ The conversion produced a portable model that can be served using ONNX Runtime w
 - GitHub Codespaces
 - Cloud deployment
 
-## Project Structure
 
-```text
-aider-disaster-classifier/
-│
-├── train.py
-├── app.py
-├── requirements.txt
-├── Dockerfile
-├── README.md
-├── .gitignore
-│
-├── models/
-|   └── mobilenetv2_baseline.pth
-│   └── mobilenetv2_best_model.pth
-|    └── mobilenetv2_best_model.onnx
-│
-```
-
-The dataset and trained model weights should be stored outside the Git repository when appropriate, rather than committing large files directly.
 
 ## Deployment
 
