@@ -85,29 +85,29 @@ Model training and ONNX conversion were performed in Kaggle Notebooks, using a G
 
 Hardware
 
--GPU: NVIDIA Tesla T4 (Kaggle GPU accelerator).
+- GPU: NVIDIA Tesla T4 (Kaggle GPU accelerator).
 
--RAM: Approximately 31 GB.
+- RAM: Approximately 31 GB.
 
--CUDA-enabled PyTorch environment.
+- CUDA-enabled PyTorch environment.
 
 A GPU is recommended for model training and fine-tuning to reduce training time. However, GPU acceleration is not essential for ONNX inference or API deployment, as CPU inference is also supported.
 
 Software Requirements
 
--Python
+- Python
 
--PyTorch and Torchvision
+- PyTorch and Torchvision
 
--ONNX and ONNX Runtime
+- ONNX and ONNX Runtime
 
--FastAPI and Uvicorn
+- FastAPI and Uvicorn
 
--Docker
+- Docker
 
--Kubernetes (kind)
+- Kubernetes (kind)
 
--AWS CLI
+- AWS CLI
 
 
 ## Methodology
