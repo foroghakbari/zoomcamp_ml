@@ -178,7 +178,8 @@ The AIDER disaster classification model is deployed as a containerised FastAPI a
 2. Kubernetes deployment using Kind cluster
 3. AWS ECR integration to store and distribute docker image
 
-1. Docker containerisation:
+
+### 1. Docker containerisation:
    `docker build -t aider-disaster-api:latest .`
 
 Run this container:
@@ -204,7 +205,7 @@ Response:
   "model_loaded": true
 }`
 
-2. Kubernetes Deployment
+### 2. Kubernetes Deployment
 Kubernetes was used to orchestrate the containerised application. A local Kubernetes cluster was created using kind (Kubernetes in Docker).
 
 Create the cluster:
@@ -252,7 +253,7 @@ The API was then accessible at:
 
 The health endpoint returned a successful response, confirming that the model was loaded within the Kubernetes-managed container.
 
-3. AWS Deployment and Container Registry
+### 3. AWS Deployment and Container Registry
 The AWS ECR was used as the container image repository. Follow steps on how to configure AWS account and then set up aws on your terminal using `aws configure`. See details here: https://docs.aws.amazon.com/cli/v1/userguide/cli-authentication-user.html.
 
 
@@ -298,11 +299,11 @@ Currently the cloud deployment is not active but above are the screenshots of th
 
 ## Reproducibility
 
-The training pipeline is provided in `train.py`. Configuration details, preprocessing and model checkpoint information are documented to support reproducibility.
+The training pipeline is provided in `train.py`. Configuration details, preprocessing and model checkpoint information are documented to support reproducibility. 
 
 ## Disclaimer
 
-This model is an experimental image classification system. It is not a substitute for professional disaster assessment, emergency response or verified damage evaluation.
+This model is an experimental image classification system. It is not a substitute for professional disaster assessment, emergency response or verified damage evaluation and human verification is still needed.
 
 ---
 
